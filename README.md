@@ -17,7 +17,7 @@ CallPro-ийн RTC багцуудыг Next.js (App Router) дээр нэвтрү
 
 ## Шаардлага
 
-- **Node.js 20 LTS** (Next.js 15 нь 18.18+ шаарддаг), npm
+- **Node.js 20 LTS** (Next.js 15 нь 18.18+ шаарддаг), pnpm
 - **CallPro tenant-ийн тохиргоо**: signaling server-ийн хаяг, token, inbound/outbound room-ийн нэр, утасны дугаар. Эдгээр утгыг CallPro platform дээрх tenant-ийн тохиргооноос авна.
 
 ## Суулгах ба ажиллуулах
@@ -25,7 +25,7 @@ CallPro-ийн RTC багцуудыг Next.js (App Router) дээр нэвтрү
 ```bash
 git clone <repository-url>
 cd <project-folder>
-npm install
+pnpm install
 cp .env.example .env.local
 ```
 
@@ -40,7 +40,7 @@ INBOUND_ROOM=your-inbound-room
 ```
 
 ```bash
-npm run dev      # http://localhost:3000
+pnpm dev         # http://localhost:3000
 ```
 
 ## Бүтэц
