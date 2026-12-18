@@ -15,6 +15,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import ClientWrapper from "./ClientWrapper";
 import GreyedPreview from "./GreyedPreview";
+import CallSoundSettings from "./CallSoundSettings";
 
 /**
  * Web-component implementation dialer: pre-built `@callpromn/rtc-kit-react`
@@ -63,6 +64,8 @@ function InnerDialer({ theme }: { theme: "light" | "dark" }) {
     toPhoneNumber,
     setToPhoneNumber,
     checkConnectionStatus,
+    enableSounds,
+    playKeypadTone,
   } = useClientContext();
 
   const [callDuration, setCallDuration] = useState(0);
@@ -117,6 +120,9 @@ function InnerDialer({ theme }: { theme: "light" | "dark" }) {
           🔌 Шалгах
         </button>
       </div>
+
+      <CallSoundSettings theme={theme} connected={isConnected}
+        onEnable={enableSounds} onKeypadTest={() => playKeypadTone("5")} />
 
       {isIdle && (
         <div className="flex flex-col items-center gap-3">
