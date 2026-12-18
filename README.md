@@ -43,22 +43,38 @@ INBOUND_ROOM=your-inbound-room
 pnpm dev         # http://localhost:3000
 ```
 
-## Sound settings
+## Дууны тохиргоо
 
-Both dialers include a **Sound settings** panel with independent incoming
-ringtone and keypad volume sliders. A volume of `0` mutes that sound. The
-default ringtone is built into the SDK, and keypad clicks or keyboard digits
-play DTMF tone pairs.
+Core болон Component хоёр хувилбарт **Sound settings** самбар байрлана. Уг самбараар ирж буй дуудлагын хонхны дуу болон товчлуурын дууны түвшинг тус тусад нь тохируулна. Дууны түвшинг `0` болгосноор тухайн дуу хаагдана. Үндсэн хонхны дуу SDK-д суурилагдсан бөгөөд дугаар цуглуулах товчлуур эсвэл компьютерийн гарын цифр товчийг дарахад DTMF дуу гарна.
 
-Choose an audio file for a ringtone that applies while this page remains open,
-or apply an audio URL to keep that choice across visits. Files stay in the
-browser and are not uploaded. Volumes and audio URLs are saved in local storage
-and shared between the Core and Web Components panels. Use **Enable sounds**
-after opening the page if the browser blocks playback. **Use default ringtone**
-restores the built-in sound.
+Өөрийн хонхны дууг дараах хоёр аргаар тохируулна:
 
-The quickstart requires SDK and React wrapper builds containing the call-sound
-APIs. Custom audio URLs must permit browser fetching (same origin or CORS).
+- **Аудио файл сонгох** — зөвхөн тухайн хуудас нээлттэй байх хугацаанд хүчинтэй. Файл browser дотор үлдэх бөгөөд server рүү илгээгдэхгүй.
+- **Аудио URL оруулах** — сонголт дараагийн удаа хуудсыг нээхэд хадгалагдсан байна. URL нь browser-оос татах боломжтой байх шаардлагатай (ижил origin эсвэл CORS зөвшөөрөлтэй).
+
+Дууны түвшин болон аудио URL нь browser-ийн local storage-д хадгалагдах бөгөөд Core болон Component хоёр хувилбарт адил хэрэгжинэ. Browser дуу тоглуулахыг хориглосон тохиолдолд хуудсыг нээсний дараа **Enable sounds** товчийг дарна. **Use default ringtone** товч нь SDK-ийн үндсэн хонхны дууг сэргээнэ.
+
+Уг самбар нь зөвхөн жишээ зориулалттай. Өөрийн аппликейшнд дууг кодоор тохируулах бөгөөд тусгай UI шаардлагагүй:
+
+```typescript
+const instance = await callClient.createClient({
+  // ...signaling-ийн тохиргоо
+  sounds: {
+    ringtoneUrl: "",     // хоосон бол SDK-ийн үндсэн хонхны дуу
+    ringtoneVolume: 0.5, // 0 (хаалттай) – 1
+    keypadVolume: 0.2,   // 0 (хаалттай) – 1
+  },
+});
+
+instance.setSoundOptions({ ringtoneVolume: 0.8 }); // зөвхөн дамжуулсан утгуудыг өөрчилнө
+await instance.enableSounds();                      // хэрэглэгч товч дарсны дараа дууг идэвхжүүлнэ
+await instance.playKeypadTone("5");                 // товчлуурын DTMF дуу тоглуулна
+instance.on("sound_error", (error) => console.error(error));
+```
+
+`rtc-kit-react` ашиглах тохиолдолд дууны тохиргоог `ClientProvider`-ийн `config.sounds`-аар дамжуулж, `enableSounds` болон `playKeypadTone` функцийг `useClientContext()`-оос авна. Аудио URL ачаалагдаагүй тохиолдолд SDK үндсэн хонхны дууг тоглуулж, `sound_error` event илгээнэ.
+
+Дууны функцууд `@callpromn/rtc-sdk` 0.3.1 болон `@callpromn/rtc-kit-react` 0.2.1 хувилбараас эхлэн дэмжигдэнэ.
 
 ## Бүтэц
 
