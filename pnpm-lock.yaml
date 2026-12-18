@@ -12,11 +12,11 @@ importers:
         specifier: 0.1.0
         version: 0.1.0
       '@callpromn/rtc-kit-react':
-        specifier: ^0.2.0
-        version: 0.2.0(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(supports-color@7.2.0)
+        specifier: ^0.2.1
+        version: 0.2.1(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(supports-color@7.2.0)
       '@callpromn/rtc-sdk':
-        specifier: ^0.3.0
-        version: 0.3.0(supports-color@7.2.0)
+        specifier: ^0.3.1
+        version: 0.3.1(supports-color@7.2.0)
       lucide-react:
         specifier: ^0.539.0
         version: 0.539.0(react@19.1.0)
@@ -128,8 +128,8 @@ packages:
     resolution: {integrity: sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg==}
     engines: {node: '>=6.9.0'}
 
-  '@callpromn/rtc-kit-react@0.2.0':
-    resolution: {integrity: sha512-wl28BtItVW3PMPE/azjSVijGV48Iyh3GLvBx5l9Tu9eM73bLqP8m3o7IUTUHK5ZjM8GOH7zN2nhzo39OTVKH7A==}
+  '@callpromn/rtc-kit-react@0.2.1':
+    resolution: {integrity: sha512-fGsrn15rXxgBbrOWJAVILWKnzz4FpHF5s4ixzKBravgOXTODhzdGNHbZzhb1C81SEMexJMvCxQFtQ9ferB+79Q==}
     peerDependencies:
       react: '>=18'
       react-dom: '>=18'
@@ -137,8 +137,8 @@ packages:
   '@callpromn/rtc-kit@0.1.0':
     resolution: {integrity: sha512-B2bXAoiGAk6JAXnR7UFFYrOBzfphD9u19sbz9I1p9zrYpFvEaEFU9RrFKqp1mAl2bXaWPvTlDCcLULlOdzBmLQ==}
 
-  '@callpromn/rtc-sdk@0.3.0':
-    resolution: {integrity: sha512-vWsMh3o0nnEi3bJlPwvnfJ8d/k7/CdCRPi6C5MQo4RMNrdo4iFCYnpHe1fZdMIBv1l8HqPwyltMzVQpWW0mYTQ==}
+  '@callpromn/rtc-sdk@0.3.1':
+    resolution: {integrity: sha512-8v0uQ2DJyAfyOtUc6E+3ya2DlpbPrtCdAZrfX2NMtv2KUg0jzbscFX+jplqDygV4/gwie0yJ9jjZAMOuvPa4PA==}
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
@@ -2231,10 +2231,10 @@ snapshots:
       '@babel/helper-string-parser': 7.29.17
       '@babel/helper-validator-identifier': 7.29.17
 
-  '@callpromn/rtc-kit-react@0.2.0(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(supports-color@7.2.0)':
+  '@callpromn/rtc-kit-react@0.2.1(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(supports-color@7.2.0)':
     dependencies:
       '@callpromn/rtc-kit': 0.1.0
-      '@callpromn/rtc-sdk': 0.3.0(supports-color@7.2.0)
+      '@callpromn/rtc-sdk': 0.3.1(supports-color@7.2.0)
       react: 19.1.0
       react-dom: 19.1.0(react@19.1.0)
     transitivePeerDependencies:
@@ -2244,7 +2244,7 @@ snapshots:
 
   '@callpromn/rtc-kit@0.1.0': {}
 
-  '@callpromn/rtc-sdk@0.3.0(supports-color@7.2.0)':
+  '@callpromn/rtc-sdk@0.3.1(supports-color@7.2.0)':
     dependencies:
       socket.io-client: 4.8.4(supports-color@7.2.0)
       uuid: 11.1.1

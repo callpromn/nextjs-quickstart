@@ -8,6 +8,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { useRtcKitReady } from "./useRtcKitReady";
 import GreyedPreview from "./GreyedPreview";
+import CallSoundSettings, { useCallSoundSettings } from "./CallSoundSettings";
 
 /**
  * Core implementation dialer: talks to `@callpromn/rtc-sdk` directly and wires
@@ -26,6 +27,8 @@ export default function CoreDialer({
   theme: "light" | "dark";
 }) {
   const callClient = CallClient();
+  const { soundOptions } = useCallSoundSettings();
+  const soundOptionsRef = useRef(soundOptions);
 
   const [isIncomingCall, setIsIncomingCall] = useState(false);
   const [isOutboundCall, setIsOutboundCall] = useState(false);
@@ -51,6 +54,7 @@ export default function CoreDialer({
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
+    let incomingRequest = 0;
 
     (async () => {
       try {
@@ -59,6 +63,7 @@ export default function CoreDialer({
         const serverConfig = await res.json();
 
         const config = {
+          sounds: soundOptionsRef.current,
           socketUrl: serverConfig.socketUrl,
           socketToken: serverConfig.socketToken,
           socketConnectionOptions: { transports: ["websocket"] },
@@ -76,34 +81,44 @@ export default function CoreDialer({
         }
 
         callClientInstance.current = instance;
+        instance.setSoundOptions(soundOptionsRef.current);
 
         instance.on("call_init", async (data: string) => {
           if (data === "incoming") {
+            const request = ++incomingRequest;
             const userData = await instance.getInboundUserData();
+            if (cancelled || request !== incomingRequest || !userData) return;
             setInboundUserData(userData || null);
             setIsIncomingCall(true);
           }
         });
 
         instance.on("hangup", () => {
+          incomingRequest++;
+          setInboundUserData(null);
           setIsIncomingCall(false);
           setIsOutboundCall(false);
           setIsCallActive(false);
         });
 
         instance.on("busy", () => {
+          incomingRequest++;
+          setInboundUserData(null);
           setIsIncomingCall(false);
           setIsOutboundCall(false);
           setIsCallActive(false);
         });
 
         instance.on("answered", () => {
+          incomingRequest++;
           setIsIncomingCall(false);
           setIsOutboundCall(false);
           setIsCallActive(true);
         });
 
         instance.on("bye", () => {
+          incomingRequest++;
+          setInboundUserData(null);
           setIsIncomingCall(false);
           setIsOutboundCall(false);
           setIsCallActive(false);
@@ -128,6 +143,11 @@ export default function CoreDialer({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
+
+  useEffect(() => {
+    soundOptionsRef.current = soundOptions;
+    callClientInstance.current?.setSoundOptions(soundOptions);
+  }, [soundOptions]);
 
   useEffect(() => {
     if (!isCallActive) return;
@@ -157,6 +177,7 @@ export default function CoreDialer({
       const customEvent = event as CustomEvent<{ value: string }>;
       const value = customEvent.detail?.value;
       if (!value) return;
+      void callClientInstance.current?.playKeypadTone(value);
       setToPhoneNumber((prev) => (prev.length < 8 ? prev + value : prev));
     };
 
@@ -180,8 +201,6 @@ export default function CoreDialer({
   const handleAcceptCall = async () => {
     try {
       await callClientInstance.current?.acceptCall();
-      setIsIncomingCall(false);
-      setIsCallActive(true);
     } catch (error) {
       console.error("Failed to accept call:", error);
     }
@@ -278,6 +297,10 @@ export default function CoreDialer({
           🔌 Шалгах
         </button>
       </div>
+
+      <CallSoundSettings theme={theme} connected={isConnected}
+        onEnable={() => callClientInstance.current?.enableSounds()}
+        onKeypadTest={() => callClientInstance.current?.playKeypadTone("5")} />
 
       {configError && (
         <div className="text-sm text-red-500">{configError}</div>

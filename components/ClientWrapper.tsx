@@ -2,6 +2,7 @@
 
 import { ClientProvider } from "@callpromn/rtc-kit-react";
 import { useEffect, useState } from "react";
+import { useCallSoundSettings } from "./CallSoundSettings";
 
 interface RtcConfig {
   socketUrl: string;
@@ -16,6 +17,7 @@ export default function ClientWrapper({
   children: React.ReactNode;
 }) {
   const [config, setConfig] = useState<RtcConfig | null>(null);
+  const { soundOptions } = useCallSoundSettings();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -47,6 +49,7 @@ export default function ClientWrapper({
   return (
     <ClientProvider
       config={{
+        sounds: soundOptions,
         socketUrl: config.socketUrl,
         tokenEndpoint: "/api/rtc-config",
         socketConnectionOptions: {

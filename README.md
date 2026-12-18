@@ -43,6 +43,23 @@ INBOUND_ROOM=your-inbound-room
 pnpm dev         # http://localhost:3000
 ```
 
+## Sound settings
+
+Both dialers include a **Sound settings** panel with independent incoming
+ringtone and keypad volume sliders. A volume of `0` mutes that sound. The
+default ringtone is built into the SDK, and keypad clicks or keyboard digits
+play DTMF tone pairs.
+
+Choose an audio file for a ringtone that applies while this page remains open,
+or apply an audio URL to keep that choice across visits. Files stay in the
+browser and are not uploaded. Volumes and audio URLs are saved in local storage
+and shared between the Core and Web Components panels. Use **Enable sounds**
+after opening the page if the browser blocks playback. **Use default ringtone**
+restores the built-in sound.
+
+The quickstart requires SDK and React wrapper builds containing the call-sound
+APIs. Custom audio URLs must permit browser fetching (same origin or CORS).
+
 ## Бүтэц
 
 | Зам               | Тайлбар                                                                                                               |
