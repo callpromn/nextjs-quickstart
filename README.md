@@ -74,7 +74,7 @@ instance.on("sound_error", (error) => console.error(error));
 
 `rtc-kit-react` ашиглах тохиолдолд дууны тохиргоог `ClientProvider`-ийн `config.sounds`-аар дамжуулж, `enableSounds` болон `playKeypadTone` функцийг `useClientContext()`-оос авна. Аудио URL ачаалагдаагүй тохиолдолд SDK үндсэн хонхны дууг тоглуулж, `sound_error` event илгээнэ.
 
-Дууны функцууд `@callpromn/rtc-sdk` 0.3.1 болон `@callpromn/rtc-kit-react` 0.2.1 хувилбараас эхлэн дэмжигдэнэ.
+Дууны функцууд `@callpromn/rtc-sdk` 0.3.1 болон `@callpromn/rtc-kit-react` 0.2.1 хувилбараас эхлэн дэмжигдэнэ. `@callpromn/rtc-sdk` 0.3.2 хувилбараас эхлэн SDK-ийн үндсэн хонхны дуу нь уламжлалт утасны хонхны дуугаар тоглогдоно.
 
 ## Бүтэц
 
