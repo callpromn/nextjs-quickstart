@@ -17,8 +17,8 @@ CallPro-ийн RTC багцуудыг Next.js (App Router) дээр нэвтрү
 
 ## Шаардлага
 
-- **Node.js 20 LTS** (Next.js 15 нь 18.18+ шаарддаг), pnpm
-- **CallPro tenant-ийн тохиргоо**: signaling server-ийн хаяг, token, inbound/outbound room-ийн нэр, утасны дугаар. Эдгээр утгыг CallPro platform дээрх tenant-ийн тохиргооноос авна.
+- **Node.js 20.9+** (Next.js 16-ийн шаардлага), pnpm
+- **CallPro tenant-ийн тохиргоо**: signaling server-ийн хаяг, RTC API key, inbound/outbound room-ийн нэр, утасны дугаар. Эдгээр утгыг CallPro platform дээрх tenant-ийн тохиргооноос авна.
 
 ## Суулгах ба ажиллуулах
 
@@ -34,7 +34,7 @@ cp .env.example .env.local
 ```ini
 PHONE_NUMBER=00000000
 SOCKET_URL=wss://signaling.example.com
-SOCKET_TOKEN=your-socket-token
+CALLPRO_RTC_API_KEY=your-rtc-api-key
 OUTBOUND_ROOM=your-outbound-room
 INBOUND_ROOM=your-inbound-room
 ```
@@ -98,15 +98,16 @@ DTMF дохио илгээх боломж нь `@callpromn/rtc-sdk` 0.3.2 бол
 
 ## Тохиргоо
 
-Энэ төсөл орчны хувьсагчдаа **зориуд `NEXT_PUBLIC_` угтваргүй** үлдээдэг. `NEXT_PUBLIC_` хувьсагч build үед статик JS bundle дотор ордог тул `SOCKET_TOKEN` мэт нууцыг ил гаргана. Тиймээс нууц утгуудыг зөвхөн server талд хадгалж, runtime үед server route-аар дамжуулна:
+Энэ төсөл орчны хувьсагчдаа **зориуд `NEXT_PUBLIC_` угтваргүй** үлдээдэг. `NEXT_PUBLIC_` хувьсагч build үед статик JS bundle дотор ордог тул `CALLPRO_RTC_API_KEY` мэт нууцыг ил гаргана. Тиймээс нууц утгуудыг зөвхөн server талд хадгалж, runtime үед server route-аар дамжуулна:
 
 ```
 .env.local (server) → GET /api/rtc-config (Cache-Control: no-store) → client
 ```
 
-`app/api/rtc-config/route.ts` нь 5 утгыг буцаах ба аль нэг дутуу бол `500` өгч, амжилттай хариуг cache-лэхгүй. Client тал (`ClientWrapper.tsx`, `CoreDialer.tsx`) энэ route-аас тохиргоогоо татна.
+`app/api/rtc-config/route.ts` нь `CALLPRO_RTC_API_KEY`-г signaling token болгон сольж, бусад тохиргооны хамт буцаана. API key өөрөө client рүү дамжихгүй. Аль нэг хувьсагч дутуу бол `500`, token авч чадаагүй бол `502` буцаах ба амжилттай хариуг cache-лэхгүй. Client тал (`ClientWrapper.tsx`, `CoreDialer.tsx`) энэ route-аас тохиргоогоо татна.
 
 - Нууц утгыг **хэзээ ч** client кодод эсвэл `NEXT_PUBLIC_` хувьсагчид бичихгүй.
+- Жишээ `/api/rtc-config` route нь хэрэглэгчийг шалгадаггүй. Production-д ашиглахын өмнө өөрийн нэвтрэлтийн шалгалтыг **заавал** нэмнэ. Эс бөгөөс хаягийг мэдэх хэн ч signaling token авах боломжтой.
 - Production-д signaling token-ийг богино настай, session бүрд server талаас олгодог байлгаарай.
 
 ---
