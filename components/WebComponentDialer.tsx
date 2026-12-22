@@ -16,16 +16,8 @@ import { useEffect, useRef, useState } from "react";
 import ClientWrapper from "./ClientWrapper";
 import GreyedPreview from "./GreyedPreview";
 import CallSoundSettings from "./CallSoundSettings";
+import InCallControls, { KEYPAD_MAX_LENGTH } from "./InCallControls";
 
-/**
- * Web-component implementation dialer: pre-built `@callpromn/rtc-kit-react`
- * wrappers driven by the `ClientProvider` context.
- *
- * The provider connects on mount, so we only mount it (via `ClientWrapper`)
- * while this panel is `active`. When inactive we render an inert greyed
- * preview and keep no connection — guaranteeing a single live socket across
- * the showcase.
- */
 export default function WebComponentDialer({
   active,
   theme,
@@ -221,10 +213,27 @@ function InnerDialer({ theme }: { theme: "light" | "dark" }) {
           >
             {formatTime(callDuration)}
           </div>
-          <div className="flex flex-row items-center gap-4 justify-center">
-            <MicButton theme={theme} />
-            <EndButton theme={theme} />
-          </div>
+          <InCallControls
+            theme={theme}
+            mic={<MicButton theme={theme} />}
+            end={<EndButton theme={theme} />}
+            renderKeypad={({ digits, visibleDigits, setDigits }) => (
+              <>
+                <NumberField
+                  phoneNumber={visibleDigits}
+                  placeholder="Товч дарна уу"
+                  theme={theme}
+                />
+                <Numpad
+                  phoneNumber={digits}
+                  onNumberClick={setDigits}
+                  maxLength={KEYPAD_MAX_LENGTH}
+                  theme={theme}
+                  keyboard
+                />
+              </>
+            )}
+          />
           <p
             className={`mt-3 text-xs ${
               isDarkMode ? "text-gray-400" : "text-gray-500"

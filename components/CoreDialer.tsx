@@ -5,20 +5,64 @@ import {
   CallClientInstance,
   InboundUserData,
 } from "@callpromn/rtc-sdk";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRtcKitReady } from "./useRtcKitReady";
 import GreyedPreview from "./GreyedPreview";
 import CallSoundSettings, { useCallSoundSettings } from "./CallSoundSettings";
+import InCallControls, {
+  InCallKeypadProps,
+  KEYPAD_MAX_LENGTH,
+} from "./InCallControls";
 
-/**
- * Core implementation dialer: talks to `@callpromn/rtc-sdk` directly and wires
- * raw rtc-kit web components by hand.
- *
- * Connection lifecycle is gated on `active` — the signaling client is only
- * created while this panel is the active side of the showcase, so exactly one
- * connection to the shared inbound/outbound rooms exists at a time. When
- * inactive it renders an inert, greyed preview (no socket, no listeners).
- */
+type DtmfCallClient = CallClientInstance & {
+  sendDtmf?: (key: string) => Promise<void>;
+};
+
+function InCallKeypad({
+  theme,
+  digits,
+  visibleDigits,
+  setDigits,
+  onKey,
+}: InCallKeypadProps & {
+  theme: "light" | "dark";
+  onKey: (key: string) => void;
+}) {
+  const numpadRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const el = numpadRef.current;
+    if (!el) return;
+
+    const handler = (event: Event) => {
+      const value = (event as CustomEvent<{ value: string }>).detail?.value;
+      if (!value) return;
+      onKey(value);
+      setDigits((prev) => prev + value);
+    };
+
+    el.addEventListener("number-click", handler);
+    return () => el.removeEventListener("number-click", handler);
+  }, [onKey, setDigits]);
+
+  return (
+    <>
+      <rtc-number-field
+        phone-number={visibleDigits}
+        placeholder="Товч дарна уу"
+        theme={theme}
+      />
+      <rtc-numpad
+        ref={numpadRef as React.RefObject<HTMLElement>}
+        phone-number={digits}
+        max-length={String(KEYPAD_MAX_LENGTH)}
+        theme={theme}
+        keyboard=""
+      />
+    </>
+  );
+}
+
 export default function CoreDialer({
   active,
   theme,
@@ -49,8 +93,6 @@ export default function CoreDialer({
   const isDarkMode = theme === "dark";
   const isIdle = !isOutboundCall && !isIncomingCall && !isCallActive;
 
-  // Connect only while this panel is active. Toggling away triggers cleanup,
-  // which disconnects and resets state back to idle/disconnected.
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
@@ -166,9 +208,6 @@ export default function CoreDialer({
     };
   }, [isCallActive]);
 
-  // rtc-numpad emits `number-click`. The idle UI is conditionally rendered, so
-  // the element remounts whenever we leave/return to idle (or toggle active) —
-  // re-run on those deps to re-attach the listener to the live element.
   useEffect(() => {
     const el = numpadRef.current;
     if (!el || !ready || !active) return;
@@ -185,7 +224,6 @@ export default function CoreDialer({
     return () => el.removeEventListener("number-click", handler);
   }, [ready, active, isIdle]);
 
-  // rtc-number-delete-button emits `delete-click` — same remount caveat.
   useEffect(() => {
     const el = deleteBtnRef.current;
     if (!el || !ready || !active) return;
@@ -246,6 +284,21 @@ export default function CoreDialer({
     }
   };
 
+  const handleInCallKey = useCallback(async (key: string) => {
+    const client = callClientInstance.current as DtmfCallClient | null;
+    if (!client) return;
+    void client.playKeypadTone(key);
+    if (!client.sendDtmf) {
+      console.warn("This @callpromn/rtc-sdk version cannot send DTMF");
+      return;
+    }
+    try {
+      await client.sendDtmf(key);
+    } catch (error) {
+      console.error("Failed to send DTMF:", error);
+    }
+  }, []);
+
   const checkConnectionStatus = () => {
     setIsConnected(false);
     setTimeout(() => {
@@ -263,7 +316,6 @@ export default function CoreDialer({
       .padStart(2, "0")}`;
   };
 
-  // ---- Inactive: inert greyed preview, no connection ----
   if (!active) {
     return (
       <div className="flex flex-col items-center gap-4">
@@ -277,7 +329,6 @@ export default function CoreDialer({
     );
   }
 
-  // ---- Active: live, connected, interactive ----
   return (
     <div className="flex flex-col items-center gap-4 w-full">
       <div className="flex flex-row items-center justify-center gap-3">
@@ -430,15 +481,27 @@ export default function CoreDialer({
           >
             {formatTime(callDuration)}
           </div>
-          <div className="flex flex-row items-center gap-4 justify-center">
-            <mic-button
-              mic-on={isMicOn ? "" : undefined}
-              theme={theme}
-              keyboard=""
-              onClick={handleToggleMic}
-            />
-            <endcall-button theme={theme} keyboard="" onClick={handleEndCall} />
-          </div>
+          <InCallControls
+            theme={theme}
+            mic={
+              <mic-button
+                mic-on={isMicOn ? "" : undefined}
+                theme={theme}
+                keyboard=""
+                onClick={handleToggleMic}
+              />
+            }
+            end={
+              <endcall-button
+                theme={theme}
+                keyboard=""
+                onClick={handleEndCall}
+              />
+            }
+            renderKeypad={(props) => (
+              <InCallKeypad {...props} theme={theme} onKey={handleInCallKey} />
+            )}
+          />
         </div>
       )}
     </div>

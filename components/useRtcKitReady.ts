@@ -15,12 +15,6 @@ const RTC_ELEMENTS = [
   "mic-button",
 ] as const;
 
-/**
- * Loads `@callpromn/rtc-kit` (side-effect registration of the custom elements)
- * and resolves once every element is defined. Safe to call from multiple
- * components — the dynamic import is cached and `whenDefined` resolves
- * instantly for already-registered elements.
- */
 export function useRtcKitReady(): boolean {
   const [ready, setReady] = useState(false);
 

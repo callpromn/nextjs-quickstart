@@ -2,14 +2,6 @@
 
 import { useRtcKitReady } from "./useRtcKitReady";
 
-/**
- * Inert idle-dialer preview for the *disabled* side of the showcase.
- *
- * Renders the real rtc-kit web components in their idle layout but with NO
- * socket, NO event listeners, and NO `keyboard` attribute (so it never grabs
- * window key events). The caller is expected to wrap this in a container with
- * `pointer-events-none` + reduced opacity to communicate the disabled state.
- */
 export default function GreyedPreview({
   theme,
 }: {
@@ -18,7 +10,6 @@ export default function GreyedPreview({
   const ready = useRtcKitReady();
 
   if (!ready) {
-    // Lightweight skeleton matching the dialer footprint.
     return (
       <div className="flex flex-col items-center gap-3 animate-pulse">
         <div className="w-[280px] h-11 rounded-xl bg-gray-500/20" />
