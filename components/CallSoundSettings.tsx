@@ -1,6 +1,7 @@
 "use client";
 
 import type { CallSoundOptions } from "@callpromn/rtc-sdk";
+import { Volume2 } from "lucide-react";
 import {
   createContext,
   useContext,
@@ -148,12 +149,21 @@ export default function CallSoundSettings({
   const [fileError, setFileError] = useState("");
   const buttonClass =
     "rounded-lg border border-current/20 px-3 py-2 text-xs font-medium hover:bg-blue-500/10 disabled:opacity-40";
+  const surfaceClass =
+    theme === "dark"
+      ? "border-white/15 bg-gray-800 text-gray-200"
+      : "border-gray-300 bg-white text-gray-800";
   return (
-    <details
-      className={`w-full max-w-sm rounded-xl border p-3 text-sm ${theme === "dark" ? "border-white/15 text-gray-200" : "border-gray-300 text-gray-800"}`}
-    >
-      <summary className="cursor-pointer font-medium">Sound settings</summary>
-      <div className="mt-4 flex flex-col gap-4">
+    <details className="fixed bottom-4 right-4 z-20 text-sm">
+      <summary
+        className={`flex cursor-pointer list-none items-center gap-2 rounded-full border px-3 py-2 font-medium shadow-lg [&::-webkit-details-marker]:hidden ${surfaceClass}`}
+      >
+        <Volume2 size={18} aria-hidden="true" />
+        Sound settings
+      </summary>
+      <div
+        className={`absolute bottom-full right-0 mb-2 flex max-h-[calc(100dvh-6rem)] w-80 max-w-[calc(100vw-2rem)] flex-col gap-4 overflow-y-auto rounded-xl border p-4 shadow-2xl ${surfaceClass}`}
+      >
         {(
           [
             ["ringtoneVolume", "Incoming ringtone"],
@@ -272,10 +282,6 @@ export default function CallSoundSettings({
             Use default ringtone
           </button>
         </div>
-        <p className="text-xs opacity-70">
-          Enable sounds once after opening the page. Volume 0 mutes that sound.
-          Volumes and saved URLs are remembered on this device.
-        </p>
       </div>
     </details>
   );
