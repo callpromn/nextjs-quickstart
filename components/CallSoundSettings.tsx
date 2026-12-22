@@ -282,10 +282,6 @@ export default function CallSoundSettings({
             Use default ringtone
           </button>
         </div>
-        <p className="text-xs opacity-70">
-          Enable sounds once after opening the page. Volume 0 mutes that sound.
-          Volumes and saved URLs are remembered on this device.
-        </p>
       </div>
     </details>
   );
