@@ -3,7 +3,6 @@
 import { Grip } from "lucide-react";
 import { useState } from "react";
 
-// NumberField нэг мөрөнд багтаах цифрийн тоо.
 const VISIBLE_DIGITS = 12;
 
 export const KEYPAD_MAX_LENGTH = 100;
@@ -14,15 +13,6 @@ export type InCallKeypadProps = {
   setDigits: React.Dispatch<React.SetStateAction<string>>;
 };
 
-/**
- * Buttons of an active call, with a keypad that opens on demand so the user can
- * answer an IVR menu. The digits are kept apart from the dialed number: the
- * numpad ignores keys once its number reaches the maximum length, which a
- * dialed number already has.
- *
- * Mount it only while a call is active, so each call starts with the keypad
- * closed and no digits.
- */
 export default function InCallControls({
   theme,
   mic,

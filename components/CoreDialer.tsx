@@ -14,7 +14,6 @@ import InCallControls, {
   KEYPAD_MAX_LENGTH,
 } from "./InCallControls";
 
-// `sendDtmf` is missing from `@callpromn/rtc-sdk` 0.3.2 and earlier.
 type DtmfCallClient = CallClientInstance & {
   sendDtmf?: (key: string) => Promise<void>;
 };
