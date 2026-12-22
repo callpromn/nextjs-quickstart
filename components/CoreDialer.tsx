@@ -63,15 +63,6 @@ function InCallKeypad({
   );
 }
 
-/**
- * Core implementation dialer: talks to `@callpromn/rtc-sdk` directly and wires
- * raw rtc-kit web components by hand.
- *
- * Connection lifecycle is gated on `active` — the signaling client is only
- * created while this panel is the active side of the showcase, so exactly one
- * connection to the shared inbound/outbound rooms exists at a time. When
- * inactive it renders an inert, greyed preview (no socket, no listeners).
- */
 export default function CoreDialer({
   active,
   theme,
@@ -102,8 +93,6 @@ export default function CoreDialer({
   const isDarkMode = theme === "dark";
   const isIdle = !isOutboundCall && !isIncomingCall && !isCallActive;
 
-  // Connect only while this panel is active. Toggling away triggers cleanup,
-  // which disconnects and resets state back to idle/disconnected.
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
@@ -219,9 +208,6 @@ export default function CoreDialer({
     };
   }, [isCallActive]);
 
-  // rtc-numpad emits `number-click`. The idle UI is conditionally rendered, so
-  // the element remounts whenever we leave/return to idle (or toggle active) —
-  // re-run on those deps to re-attach the listener to the live element.
   useEffect(() => {
     const el = numpadRef.current;
     if (!el || !ready || !active) return;
@@ -238,7 +224,6 @@ export default function CoreDialer({
     return () => el.removeEventListener("number-click", handler);
   }, [ready, active, isIdle]);
 
-  // rtc-number-delete-button emits `delete-click` — same remount caveat.
   useEffect(() => {
     const el = deleteBtnRef.current;
     if (!el || !ready || !active) return;
@@ -331,7 +316,6 @@ export default function CoreDialer({
       .padStart(2, "0")}`;
   };
 
-  // ---- Inactive: inert greyed preview, no connection ----
   if (!active) {
     return (
       <div className="flex flex-col items-center gap-4">
@@ -345,7 +329,6 @@ export default function CoreDialer({
     );
   }
 
-  // ---- Active: live, connected, interactive ----
   return (
     <div className="flex flex-col items-center gap-4 w-full">
       <div className="flex flex-row items-center justify-center gap-3">

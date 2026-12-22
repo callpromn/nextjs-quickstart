@@ -21,7 +21,6 @@ export default function HomePage() {
           : "bg-gradient-to-br from-blue-50 via-white to-blue-100 text-gray-800"
       }`}
     >
-      {/* ---- Top bar: title · toggle · theme ---- */}
       <header className="w-full max-w-5xl flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="text-center md:text-left">
           <h1 className="text-2xl font-bold">CallPro RTC SDK</h1>
@@ -55,7 +54,6 @@ export default function HomePage() {
         </button>
       </header>
 
-      {/* ---- Panels ---- */}
       <main className="w-full max-w-5xl flex flex-col md:flex-row items-stretch gap-6">
         <Panel
           icon={<Zap size={20} />}
@@ -165,7 +163,6 @@ function Panel({
       ? "bg-blue-500/20 text-blue-400"
       : "bg-green-500/20 text-green-400";
 
-  // Inactive panel is clickable to activate; active panel passes clicks through.
   const orderActive = isActive ? "order-1" : "order-2";
 
   return (

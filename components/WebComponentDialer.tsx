@@ -18,15 +18,6 @@ import GreyedPreview from "./GreyedPreview";
 import CallSoundSettings from "./CallSoundSettings";
 import InCallControls, { KEYPAD_MAX_LENGTH } from "./InCallControls";
 
-/**
- * Web-component implementation dialer: pre-built `@callpromn/rtc-kit-react`
- * wrappers driven by the `ClientProvider` context.
- *
- * The provider connects on mount, so we only mount it (via `ClientWrapper`)
- * while this panel is `active`. When inactive we render an inert greyed
- * preview and keep no connection — guaranteeing a single live socket across
- * the showcase.
- */
 export default function WebComponentDialer({
   active,
   theme,
